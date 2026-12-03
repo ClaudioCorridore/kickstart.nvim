@@ -8,7 +8,17 @@ vim.pack.add {
   },
 }
 
--- Create an autocommand that checks for a LÖVE project structure
+-- A LÖVE project has a main.lua that uses the `love` API; other Lua projects may have a main.lua too.
+local function love_root(buf)
+  local root = vim.fs.root(buf, 'main.lua')
+  if not root then return end
+  local ok, lines = pcall(vim.fn.readfile, vim.fs.joinpath(root, 'main.lua'))
+  if not ok then return end
+  for _, line in ipairs(lines) do
+    if line:find 'love%.' then return root end
+  end
+end
+
 local augroup = vim.api.nvim_create_augroup('Love2dConfig', { clear = true })
 local initialized = false
 
@@ -16,21 +26,20 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'lua',
   group = augroup,
   callback = function(args)
-    -- Only initialize if main.lua exists in the current project root
-    if vim.fn.filereadable 'main.lua' == 1 then
-      local ok, love2d = pcall(require, 'love2d')
-      if ok then
-        if not initialized then
-          love2d.setup {
-            path_to_love_bin = '~/Applications/love.app/Contents/MacOS/love',
-          }
-          initialized = true
-        end
+    local root = love_root(args.buf)
+    if not root then return end
+    local ok, love2d = pcall(require, 'love2d')
+    if not ok then return end
 
-        -- Set buffer-local keymaps so they only apply to this project
-        vim.keymap.set('n', '<leader>vv', '<cmd>LoveRun<CR>', { buffer = args.buf, desc = 'Run LÖVE', silent = true })
-        vim.keymap.set('n', '<leader>vs', '<cmd>LoveStop<CR>', { buffer = args.buf, desc = 'Stop LÖVE', silent = true })
-      end
+    if not initialized then
+      love2d.setup {
+        path_to_love_bin = '~/Applications/love.app/Contents/MacOS/love',
+      }
+      initialized = true
     end
+
+    -- Buffer-local keymaps run the project that contains this file, not the current directory.
+    vim.keymap.set('n', '<leader>vv', function() vim.cmd.LoveRun(root) end, { buffer = args.buf, desc = 'Run LÖVE', silent = true })
+    vim.keymap.set('n', '<leader>vs', '<cmd>LoveStop<CR>', { buffer = args.buf, desc = 'Stop LÖVE', silent = true })
   end,
 })

@@ -17,9 +17,9 @@ vim.api.nvim_create_autocmd('UIEnter', {
       local ok, err = pcall(function()
         vim.fn.mkdir(vim.fn.fnamemodify(stamp, ':h'), 'p')
         if vim.fn.writefile({ tostring(now) }, stamp) ~= 0 then error 'Could not record package update attempt' end
-        vim.notify 'Running weekly plugin updates…'
-        vim.pack.update(nil, { force = true })
-        vim.notify 'Weekly plugin update attempt finished. See :messages for results; restart Neovim to load updated plugins.'
+        -- Show the confirmation buffer so changes can be reviewed: :write applies, :quit skips.
+        vim.notify 'Weekly plugin update check: review changes, then :write to apply or :quit to skip.'
+        vim.pack.update()
       end)
       if not ok then vim.notify('Weekly plugin update failed: ' .. tostring(err), vim.log.levels.ERROR) end
     end, 3000)

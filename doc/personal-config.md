@@ -2,11 +2,11 @@
 
 ## Weekly plugin updates
 
-On the first interactive launch after seven days, plugins managed by `vim.pack`
-are updated automatically, without a confirmation buffer. The first attempt runs
-three seconds after attaching the UI. Existing version constraints and
-`PackChanged` build hooks still apply. Restart Neovim to load the updated code;
-check `:messages` for update or build failures.
+On the first interactive launch after seven days, Neovim checks plugins managed
+by `vim.pack` for updates and opens the confirmation buffer three seconds after
+attaching the UI. Review the pending changes, then `:write` to apply them or
+`:quit` to skip. Existing version constraints and `PackChanged` build hooks still
+apply. Restart Neovim to load the updated code; check `:messages` for failures.
 
 The last attempt is recorded in `stdpath('state')/pack-update-attempt`. Failed
 attempts also count toward the seven-day interval so opening Neovim offline does

@@ -735,8 +735,8 @@ do
   local servers = {
     clangd = {},
     bashls = {},
+    pyright = {},
     -- gopls = {},
-    -- pyright = {},
     -- tsc = {},
     --
     -- Some languages (like rust) have entire language plugins that can be useful:
@@ -805,6 +805,11 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'checkmake',
+    'clang-format',
+    'prettier',
+    'ruff',
+    'shfmt',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -832,6 +837,8 @@ do
         python = true,
         rust = true,
         json = true,
+        sh = true,
+        bash = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 500 }
@@ -845,7 +852,7 @@ do
     -- You can also specify external formatters in here.
     formatters_by_ft = {
       c = { 'clang-format' },
-      make = { 'checkmake' },
+      python = { 'ruff_format' },
       sh = { 'shfmt' },
       bash = { 'shfmt' },
       rust = { 'rustfmt' },
